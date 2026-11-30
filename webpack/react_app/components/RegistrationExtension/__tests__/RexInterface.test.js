@@ -11,9 +11,8 @@ describe('RexInterface', () => {
   it('should render label with help icon and popover instructions', async () => {
     jest.useFakeTimers();
     render(<RexInterface {...fixtures.renders} />);
-    await act(async () => {
-      await fireEvent.click(screen.getByRole('button'));
-
+    fireEvent.click(screen.getByRole('button'));
+    act(() => {
       jest.advanceTimersByTime(500);
     });
 

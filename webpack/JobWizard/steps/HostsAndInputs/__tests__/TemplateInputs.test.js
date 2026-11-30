@@ -14,7 +14,7 @@ mockApi(api);
 describe('TemplateInputs', () => {
   it('should save data between steps for template input fields', async () => {
     render(
-      <MockedProvider mocks={gqlMock} addTypename={false}>
+      <MockedProvider mocks={gqlMock}>
         <Provider store={store}>
           <JobWizard />
         </Provider>
@@ -52,7 +52,7 @@ describe('TemplateInputs', () => {
   });
   it('should set back default data', async () => {
     render(
-      <MockedProvider mocks={gqlMock} addTypename={false}>
+      <MockedProvider mocks={gqlMock}>
         <Provider store={store}>
           <JobWizard />
         </Provider>

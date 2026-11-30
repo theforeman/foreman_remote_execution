@@ -29,7 +29,7 @@ APIHooks.useAPI.mockImplementation((action, url) => {
 describe('ReviewDetails', () => {
   it('should call goToStepByName function when StepButton is clicked', async () => {
     render(
-      <MockedProvider mocks={gqlMock} addTypename={false}>
+      <MockedProvider mocks={gqlMock}>
         <Provider store={store}>
           <JobWizardPageRerun
             match={{
@@ -43,13 +43,12 @@ describe('ReviewDetails', () => {
     act(() => {
       fireEvent.click(screen.getByText('Type of execution'));
     });
+    fireEvent.click(screen.getByText('Future execution'));
     act(() => {
-      fireEvent.click(screen.getByText('Future execution'));
-
       jest.advanceTimersByTime(1000); // to handle pf4 date picker popover useTimer
     });
+    fireEvent.click(screen.getByRole('button', { name: 'Future execution' }));
     act(() => {
-      fireEvent.click(screen.getByRole('button', { name: 'Future execution' }));
       jest.advanceTimersByTime(1000); // to handle pf4 date picker popover useTimer
     });
 
@@ -60,13 +59,13 @@ describe('ReviewDetails', () => {
     const startsAtTimeField = () =>
       screen.getByLabelText('starts at timepicker');
 
-    await act(async () => {
-      await fireEvent.change(startsAtDateField(), {
-        target: { value: newStartAtDate },
-      });
-      fireEvent.change(startsAtTimeField(), {
-        target: { value: newStartAtTime },
-      });
+    fireEvent.change(startsAtDateField(), {
+      target: { value: newStartAtDate },
+    });
+    fireEvent.change(startsAtTimeField(), {
+      target: { value: newStartAtTime },
+    });
+    act(() => {
       jest.advanceTimersByTime(1000);
     });
 
@@ -81,28 +80,28 @@ describe('ReviewDetails', () => {
     );
     expect(screen.getAllByText('Category and template')).toHaveLength(3);
 
-    await act(async () => {
-      fireEvent.click(screen.getByText('Review details'));
+    fireEvent.click(screen.getByText('Review details'));
+    act(() => {
       jest.advanceTimersByTime(1000);
     });
+    fireEvent.click(
+      screen.getByText('Target hosts', {
+        selector: '.pf-v5-c-button',
+      })
+    );
     act(() => {
-      fireEvent.click(
-        screen.getByText('Target hosts', {
-          selector: '.pf-v5-c-button',
-        })
-      );
       jest.advanceTimersByTime(1000); // to handle pf4 date picker popover useTimer
     });
     expect(screen.getAllByText('Target hosts and inputs')).toHaveLength(3);
     act(() => {
       fireEvent.click(screen.getByText('Review details'));
     });
+    fireEvent.click(
+      screen.getByText('Advanced fields', {
+        selector: '.pf-v5-c-button',
+      })
+    );
     act(() => {
-      fireEvent.click(
-        screen.getByText('Advanced fields', {
-          selector: '.pf-v5-c-button',
-        })
-      );
       jest.advanceTimersByTime(1000);
     });
     expect(screen.getAllByText('Advanced fields')).toHaveLength(3);

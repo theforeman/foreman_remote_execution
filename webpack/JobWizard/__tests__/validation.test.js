@@ -30,7 +30,7 @@ describe('Job wizard validation', () => {
   });
   it('requeried', async () => {
     render(
-      <MockedProvider mocks={gqlMock} addTypename={false}>
+      <MockedProvider mocks={gqlMock}>
         <Provider store={store}>
           <JobWizard />
         </Provider>
@@ -39,16 +39,12 @@ describe('Job wizard validation', () => {
     expect(screen.getByText(WIZARD_TITLES.advanced)).toBeDisabled();
     expect(screen.getByText(WIZARD_TITLES.schedule)).toBeDisabled();
     expect(screen.getByText(WIZARD_TITLES.review)).toBeDisabled();
-    await act(async () => {
-      fireEvent.click(screen.getByText(WIZARD_TITLES.hostsAndInputs));
-      await new Promise(resolve => setTimeout(resolve, 0)); // to resolve gql
-    });
+    fireEvent.click(screen.getByText(WIZARD_TITLES.hostsAndInputs));
     const select = name =>
       screen.getByRole('button', { name: `${name} toggle` });
     fireEvent.click(select('hosts'));
-    await act(async () => {
-      fireEvent.click(screen.getByText('host1'));
-    });
+    // wait for the hosts GraphQL mock to resolve
+    fireEvent.click(await screen.findByText('host1'));
 
     expect(screen.getByText(WIZARD_TITLES.advanced)).toBeDisabled();
     expect(screen.getByText(WIZARD_TITLES.schedule)).toBeDisabled();
@@ -56,14 +52,12 @@ describe('Job wizard validation', () => {
     const textField = screen.getByLabelText('plain hidden', {
       selector: 'textarea',
     });
-    await act(async () => {
-      fireEvent.click(
-        // Close the select
-        select('hosts')
-      );
-      await fireEvent.change(textField, {
-        target: { value: 'text' },
-      });
+    fireEvent.click(
+      // Close the select
+      select('hosts')
+    );
+    fireEvent.change(textField, {
+      target: { value: 'text' },
     });
     expect(screen.getByText(WIZARD_TITLES.advanced)).toBeEnabled();
     expect(screen.getByText(WIZARD_TITLES.schedule)).toBeDisabled();
@@ -90,7 +84,7 @@ describe('Job wizard validation', () => {
 
   it('advanced number', async () => {
     render(
-      <MockedProvider mocks={gqlMock} addTypename={false}>
+      <MockedProvider mocks={gqlMock}>
         <Provider store={store}>
           <JobWizard />
         </Provider>
@@ -98,31 +92,25 @@ describe('Job wizard validation', () => {
     );
 
     // setup
-    await act(async () => {
-      fireEvent.click(screen.getByText(WIZARD_TITLES.hostsAndInputs));
-      await new Promise(resolve => setTimeout(resolve, 0)); // to resolve gql
-    });
+    fireEvent.click(screen.getByText(WIZARD_TITLES.hostsAndInputs));
 
     const select = name =>
       screen.getByRole('button', { name: `${name} toggle` });
     fireEvent.click(select('hosts'));
-    await act(async () => {
-      fireEvent.click(screen.getByText('host1'));
-    });
-    await act(async () => {
-      fireEvent.click(
-        // Close the host select
-        select('hosts')
-      );
-      await fireEvent.change(
-        screen.getByLabelText('plain hidden', {
-          selector: 'textarea',
-        }),
-        {
-          target: { value: 'text' },
-        }
-      );
-    });
+    // wait for the hosts GraphQL mock to resolve
+    fireEvent.click(await screen.findByText('host1'));
+    fireEvent.click(
+      // Close the host select
+      select('hosts')
+    );
+    fireEvent.change(
+      screen.getByLabelText('plain hidden', {
+        selector: 'textarea',
+      }),
+      {
+        target: { value: 'text' },
+      }
+    );
 
     await act(async () => {
       fireEvent.click(screen.getByText(WIZARD_TITLES.advanced));
