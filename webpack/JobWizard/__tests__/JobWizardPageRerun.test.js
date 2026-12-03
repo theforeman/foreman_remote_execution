@@ -20,7 +20,7 @@ mockApi(api);
 describe('Job wizard fill', () => {
   it('fill defaults into fields', async () => {
     render(
-      <MockedProvider mocks={gqlMock} addTypename={false}>
+      <MockedProvider mocks={gqlMock}>
         <Provider store={store}>
           <JobWizardPageRerun
             match={{
@@ -94,7 +94,7 @@ describe('Job wizard fill', () => {
     );
 
     render(
-      <MockedProvider mocks={gqlMock} addTypename={false}>
+      <MockedProvider mocks={gqlMock}>
         <Provider store={store}>
           <JobWizardPageRerun
             match={{

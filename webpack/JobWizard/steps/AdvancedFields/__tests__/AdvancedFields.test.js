@@ -33,17 +33,17 @@ const wizardStepButton = title =>
   screen.getByText(title, { selector: 'button' });
 
 const clickWizardStep = async title => {
-  await act(async () => {
-    fireEvent.click(wizardStepButton(title));
+  fireEvent.click(wizardStepButton(title));
+  act(() => {
     jest.advanceTimersByTime(1000);
   });
 };
 
 const typeIntoField = async (field, value) => {
-  await act(async () => {
-    await userEvent.click(field, {}, clickOptions);
-    await userEvent.clear(field);
-    userEvent.paste(field, value);
+  userEvent.click(field, {}, clickOptions);
+  userEvent.clear(field);
+  userEvent.paste(field, value);
+  act(() => {
     jest.advanceTimersByTime(1000);
   });
 };
@@ -57,7 +57,7 @@ const renderJobWizard = ({ customStore = store, withGql = true } = {}) => {
 
   if (withGql) {
     return render(
-      <MockedProvider mocks={gqlMock} addTypename={false}>
+      <MockedProvider mocks={gqlMock}>
         {wizard}
       </MockedProvider>
     );
@@ -133,20 +133,20 @@ describe('AdvancedFields', () => {
     const timeField = screen.getByLabelText('adv date timepicker');
 
     fireEvent.click(selectField);
-    await act(async () => {
-      await userEvent.click(screen.getByText('option 2'), {}, clickOptions);
-      await userEvent.click(
-        screen.getAllByText(WIZARD_TITLES.advanced)[0],
-        {},
-        clickOptions
-      );
+    userEvent.click(screen.getByText('option 2'), {}, clickOptions);
+    userEvent.click(
+      screen.getAllByText(WIZARD_TITLES.advanced)[0],
+      {},
+      clickOptions
+    );
 
-      await userEvent.click(resourceSelectField, {}, clickOptions);
-      await userEvent.click(screen.getByText('resource2'), {}, clickOptions);
-      await typeIntoField(textField, textValue);
-      await typeIntoField(searchField, searchValue);
-      fireEvent.change(dateField, { target: { value: dateValue } });
-      fireEvent.change(timeField, { target: { value: timeValue } });
+    userEvent.click(resourceSelectField, {}, clickOptions);
+    userEvent.click(screen.getByText('resource2'), {}, clickOptions);
+    await typeIntoField(textField, textValue);
+    await typeIntoField(searchField, searchValue);
+    fireEvent.change(dateField, { target: { value: dateValue } });
+    fireEvent.change(timeField, { target: { value: timeValue } });
+    act(() => {
       jest.advanceTimersByTime(1000);
     });
 

@@ -27,7 +27,7 @@ const renderJobWizard = ({ withGql = false } = {}) => {
 
   if (withGql) {
     return render(
-      <MockedProvider mocks={gqlMock} addTypename={false}>
+      <MockedProvider mocks={gqlMock}>
         {wizard}
       </MockedProvider>
     );

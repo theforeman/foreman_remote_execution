@@ -22,97 +22,66 @@ lodash.debounce = fn => fn;
 describe('Hosts', () => {
   it('Host selection chips removal and keep state between steps', async () => {
     render(
-      <MockedProvider mocks={gqlMock} addTypename={false}>
+      <MockedProvider mocks={gqlMock}>
         <Provider store={store}>
           <JobWizard />
         </Provider>
       </MockedProvider>
     );
-    await act(async () => {
-      fireEvent.click(screen.getByText('Target hosts and inputs'));
-      await new Promise(resolve => setTimeout(resolve, 0)); // to resolve gql
-    });
+    fireEvent.click(screen.getByText('Target hosts and inputs'));
     const select = name =>
       screen.getByRole('button', { name: `${name} toggle` });
     fireEvent.click(select('hosts'));
-    await act(async () => {
-      fireEvent.click(screen.getByText('host1'));
-      fireEvent.click(select('hosts'));
-    });
+    fireEvent.click(await screen.findByText('host1'));
+    fireEvent.click(select('hosts'));
     expect(
       screen.queryAllByText('Please select at least one host')
     ).toHaveLength(0);
-    await act(async () => {
-      fireEvent.click(select('hosts'));
-    });
-    await act(async () => {
-      fireEvent.click(
-        screen.getByText('host1', {
-          selector: '.pf-v5-c-select__menu-item',
-        })
-      );
-      fireEvent.blur(select('hosts'));
-    });
+    fireEvent.click(select('hosts'));
+    fireEvent.click(
+      screen.getByText('host1', {
+        selector: '.pf-v5-c-select__menu-item',
+      })
+    );
+    fireEvent.blur(select('hosts'));
     expect(
       screen.queryAllByText('Please select at least one host')
     ).toHaveLength(1);
-    await act(async () => {
-      fireEvent.click(screen.getByText('host1'));
-      fireEvent.click(screen.getByText('host2'));
-    });
+    fireEvent.click(screen.getByText('host1'));
+    fireEvent.click(screen.getByText('host2'));
     fireEvent.click(
       screen.getByText('Hosts', { selector: '.pf-v5-c-select__toggle-text' })
     );
-    await act(async () => {
-      fireEvent.click(screen.getByText('Host groups'));
-    });
-    await act(async () => {
-      fireEvent.click(select('host groups'));
-    });
-    await act(async () => {
-      fireEvent.click(screen.getByText('host_group1'));
-    });
+    fireEvent.click(screen.getByText('Host groups'));
+    fireEvent.click(select('host groups'));
+    fireEvent.click(await screen.findByText('host_group1'));
 
-    await act(async () => {
-      fireEvent.click(
-        screen.getByText('Host groups', {
-          selector: '.pf-v5-c-select__toggle-text',
-        })
-      );
-    });
-    await act(async () => {
-      fireEvent.click(screen.getByText('Host collections'));
-    });
+    fireEvent.click(
+      screen.getByText('Host groups', {
+        selector: '.pf-v5-c-select__toggle-text',
+      })
+    );
+    fireEvent.click(screen.getByText('Host collections'));
     fireEvent.click(select('host collections'));
-    await act(async () => {
-      fireEvent.click(screen.getByText('host_collection1'));
-    });
+    fireEvent.click(screen.getByText('host_collection1'));
 
     expect(screen.queryAllByText('host1')).toHaveLength(1);
     expect(screen.queryAllByText('host2')).toHaveLength(1);
     expect(screen.queryAllByText('host3')).toHaveLength(0);
     const chip1 = screen.getByRole('button', { name: 'Remove host1 host1' });
-    await act(async () => {
-      fireEvent.click(chip1);
-    });
+    fireEvent.click(chip1);
     expect(screen.queryAllByText('host1')).toHaveLength(0);
     expect(screen.queryAllByText('host3')).toHaveLength(0);
     expect(screen.queryAllByText('host2')).toHaveLength(1);
     expect(screen.queryAllByText('host_group1')).toHaveLength(1);
     expect(screen.queryAllByText('host_collection1')).toHaveLength(1);
 
-    await act(async () => {
-      fireEvent.click(screen.getByText('Category and template'));
-    });
-    await act(async () => {
-      fireEvent.click(screen.getByText('Target hosts and inputs'));
-    });
+    fireEvent.click(screen.getByText('Category and template'));
+    fireEvent.click(screen.getByText('Target hosts and inputs'));
     expect(screen.queryAllByText('host2')).toHaveLength(1);
     expect(screen.queryAllByText('host_group1')).toHaveLength(1);
 
-    await act(async () => {
-      fireEvent.click(screen.getByText('Clear all filters'));
-    });
+    fireEvent.click(screen.getByText('Clear all filters'));
 
     expect(screen.queryAllByText('host2')).toHaveLength(0);
     expect(screen.queryAllByText('host_group1')).toHaveLength(0);
@@ -120,7 +89,7 @@ describe('Hosts', () => {
   it('Host Collection isnt shown without katello', async () => {
     selectors.selectWithKatello.mockImplementation(() => false);
     render(
-      <MockedProvider mocks={gqlMock} addTypename={false}>
+      <MockedProvider mocks={gqlMock}>
         <Provider store={store}>
           <JobWizard />
         </Provider>
@@ -152,7 +121,7 @@ describe('Hosts', () => {
       search: '?host_ids%5B%5D=host1&host_ids%5B%5D=host3',
     }));
     render(
-      <MockedProvider mocks={gqlMock} addTypename={false}>
+      <MockedProvider mocks={gqlMock}>
         <Provider store={store}>
           <JobWizard />
         </Provider>
@@ -199,7 +168,7 @@ describe('Hosts', () => {
 
     try {
       render(
-        <MockedProvider mocks={gqlMock} addTypename={false}>
+        <MockedProvider mocks={gqlMock}>
           <Provider store={store}>
             <JobWizard />
           </Provider>
@@ -224,7 +193,7 @@ describe('Hosts', () => {
       search: 'search=os=gnome',
     }));
     render(
-      <MockedProvider mocks={gqlMock} addTypename={false}>
+      <MockedProvider mocks={gqlMock}>
         <Provider store={store}>
           <JobWizard />
         </Provider>
@@ -245,7 +214,7 @@ describe('Hosts', () => {
     mockApi(api);
 
     render(
-      <MockedProvider mocks={gqlMock} addTypename={false}>
+      <MockedProvider mocks={gqlMock}>
         <Provider store={bookmarkStore}>
           <JobWizard />
         </Provider>
@@ -296,7 +265,7 @@ describe('Hosts', () => {
     mockApi(api);
 
     render(
-      <MockedProvider mocks={gqlMock} addTypename={false}>
+      <MockedProvider mocks={gqlMock}>
         <Provider store={customStore}>
           <JobWizard />
         </Provider>
@@ -332,7 +301,7 @@ describe('Hosts', () => {
       search: `host_ids%5B%5D=host1&host_ids%5B%5D=host3&feature=test_feature&inputs[plain hidden]=${inputText}&inputs[adv plain hidden]=${advancedInputText}`,
     }));
     render(
-      <MockedProvider mocks={gqlMock} addTypename={false}>
+      <MockedProvider mocks={gqlMock}>
         <Provider store={store}>
           <JobWizard />
         </Provider>
