@@ -38,7 +38,6 @@ const CopyToClipboard = ({ fullOutput }) => {
   return (
     <ClipboardCopyButton
       id="expandable-copy-button"
-      textId="code-content"
       aria-label="Copy to clipboard"
       onClick={e => onClick(e, fullOutput)}
       exitDelay={

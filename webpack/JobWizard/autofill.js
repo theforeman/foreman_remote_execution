@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { get } from 'foremanReact/redux/API';
-import { getBookmarks } from 'foremanReact/components/PF4/Bookmarks/BookmarksActions';
+import { getBookmarks } from 'foremanReact/components/PF/Bookmarks/BookmarksActions';
 import {
   HOST_IDS,
   REX_FEATURE,

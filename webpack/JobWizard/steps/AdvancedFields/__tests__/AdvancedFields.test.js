@@ -1,7 +1,7 @@
 /* eslint-disable max-lines */
 import React from 'react';
 import { Provider } from 'react-redux';
-import { screen, render, act, fireEvent } from '@testing-library/react';
+import { screen, render, act, fireEvent, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import '@testing-library/jest-dom';
 import { MockedProvider } from '@apollo/client/testing';
@@ -29,8 +29,7 @@ jest.useFakeTimers();
 
 const clickOptions = { skipHover: true };
 
-const wizardStepButton = title =>
-  screen.getByText(title, { selector: 'button' });
+const wizardStepButton = title => screen.getByRole('button', { name: title });
 
 const clickWizardStep = async title => {
   fireEvent.click(wizardStepButton(title));
@@ -56,11 +55,7 @@ const renderJobWizard = ({ customStore = store, withGql = true } = {}) => {
   );
 
   if (withGql) {
-    return render(
-      <MockedProvider mocks={gqlMock}>
-        {wizard}
-      </MockedProvider>
-    );
+    return render(<MockedProvider mocks={gqlMock}>{wizard}</MockedProvider>);
   }
 
   return render(wizard);
@@ -133,7 +128,11 @@ describe('AdvancedFields', () => {
     const timeField = screen.getByLabelText('adv date timepicker');
 
     fireEvent.click(selectField);
-    userEvent.click(screen.getByText('option 2'), {}, clickOptions);
+    userEvent.click(
+      screen.getByRole('option', { name: 'option 2', hidden: true }),
+      {},
+      clickOptions
+    );
     userEvent.click(
       screen.getAllByText(WIZARD_TITLES.advanced)[0],
       {},
@@ -141,7 +140,11 @@ describe('AdvancedFields', () => {
     );
 
     userEvent.click(resourceSelectField, {}, clickOptions);
-    userEvent.click(screen.getByText('resource2'), {}, clickOptions);
+    userEvent.click(
+      screen.getByRole('option', { name: 'resource2', hidden: true }),
+      {},
+      clickOptions
+    );
     await typeIntoField(textField, textValue);
     await typeIntoField(searchField, searchValue);
     fireEvent.change(dateField, { target: { value: dateValue } });
@@ -373,9 +376,10 @@ describe('AdvancedFields', () => {
     renderJobWizard({ customStore: newStore, withGql: false });
     await goToAdvancedStep();
 
-    const resourceSelectField = screen.getByLabelText(
-      'adv resource select typeahead input'
-    );
+    const resourceSelectField = within(
+      screen.getByRole('button', { name: 'adv resource select toggle' })
+        .parentElement
+    ).getByRole('combobox');
 
     await typeIntoField(resourceSelectField, 'some search');
     await act(async () => {

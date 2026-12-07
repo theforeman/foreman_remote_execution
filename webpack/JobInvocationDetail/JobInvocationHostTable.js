@@ -1,10 +1,8 @@
 /* eslint-disable max-lines */
 /* eslint-disable camelcase */
 import {
-  Icon,
   EmptyState,
   EmptyStateBody,
-  EmptyStateHeader,
   EmptyStateVariant,
   ToolbarItem,
 } from '@patternfly/react-core';
@@ -14,15 +12,15 @@ import { useDispatch } from 'react-redux';
 import { APIActions } from 'foremanReact/redux/API';
 import { translate as __ } from 'foremanReact/common/I18n';
 import { foremanUrl } from 'foremanReact/common/helpers';
-import { RowSelectTd } from 'foremanReact/components/PF4/TableIndexPage/RowSelectTd';
-import SelectAllCheckbox from 'foremanReact/components/PF4/TableIndexPage/Table/SelectAllCheckbox';
-import { Table } from 'foremanReact/components/PF4/TableIndexPage/Table/Table';
+import { RowSelectTd } from 'foremanReact/components/PF/TableIndexPage/RowSelectTd';
+import SelectAllCheckbox from 'foremanReact/components/PF/TableIndexPage/Table/SelectAllCheckbox';
+import { Table } from 'foremanReact/components/PF/TableIndexPage/Table/Table';
 import {
   useBulkSelect,
   useUrlParams,
-} from 'foremanReact/components/PF4/TableIndexPage/Table/TableHooks';
-import { getPageStats } from 'foremanReact/components/PF4/TableIndexPage/Table/helpers';
-import TableIndexPage from 'foremanReact/components/PF4/TableIndexPage/TableIndexPage';
+} from 'foremanReact/components/PF/TableIndexPage/Table/TableHooks';
+import { getPageStats } from 'foremanReact/components/PF/TableIndexPage/Table/helpers';
+import TableIndexPage from 'foremanReact/components/PF/TableIndexPage/TableIndexPage';
 import { getControllerSearchProps } from 'foremanReact/constants';
 import PropTypes from 'prop-types';
 import React, {
@@ -386,16 +384,12 @@ const JobInvocationHostTable = ({
   const customEmptyState = (
     <Tr ouiaId="table-empty">
       <Td colSpan={100}>
-        <EmptyState variant={EmptyStateVariant.xl}>
-          <span className="empty-state-icon">
-            <Icon size="xl" iconSize="xl">
-              <AddCircleOIcon name="add-circle-o" />
-            </Icon>
-          </span>
-          <EmptyStateHeader
-            titleText={<>{__('No Results')}</>}
-            headingLevel="h5"
-          />
+        <EmptyState
+          headingLevel="h5"
+          icon={AddCircleOIcon}
+          titleText={__('No Results')}
+          variant={EmptyStateVariant.xl}
+        >
           <EmptyStateBody>
             <div className="empty-state-description">
               {targeting?.targeting_type === 'dynamic_query' ? (

@@ -45,11 +45,11 @@ describe('ReviewDetails', () => {
     });
     fireEvent.click(screen.getByText('Future execution'));
     act(() => {
-      jest.advanceTimersByTime(1000); // to handle pf4 date picker popover useTimer
+      jest.advanceTimersByTime(1000); // to handle date picker popover useTimer
     });
     fireEvent.click(screen.getByRole('button', { name: 'Future execution' }));
     act(() => {
-      jest.advanceTimersByTime(1000); // to handle pf4 date picker popover useTimer
+      jest.advanceTimersByTime(1000); // to handle date picker popover useTimer
     });
 
     const newStartAtDate = '2030/03/12';
@@ -73,34 +73,29 @@ describe('ReviewDetails', () => {
       fireEvent.click(screen.getByText('Review details'));
     });
     expect(screen.getAllByText('Review details')).toHaveLength(3);
-    fireEvent.click(
-      screen.getByText('Job template', {
-        selector: '.pf-v5-c-button',
-      })
-    );
+    fireEvent.click(screen.getByRole('button', { name: 'Job template' }));
     expect(screen.getAllByText('Category and template')).toHaveLength(3);
 
     fireEvent.click(screen.getByText('Review details'));
     act(() => {
       jest.advanceTimersByTime(1000);
     });
-    fireEvent.click(
-      screen.getByText('Target hosts', {
-        selector: '.pf-v5-c-button',
-      })
-    );
+    fireEvent.click(screen.getByRole('button', { name: 'Target hosts' }));
     act(() => {
-      jest.advanceTimersByTime(1000); // to handle pf4 date picker popover useTimer
+      jest.advanceTimersByTime(1000); // to handle date picker popover useTimer
     });
     expect(screen.getAllByText('Target hosts and inputs')).toHaveLength(3);
     act(() => {
       fireEvent.click(screen.getByText('Review details'));
     });
-    fireEvent.click(
-      screen.getByText('Advanced fields', {
-        selector: '.pf-v5-c-button',
-      })
-    );
+    const advancedFieldsStep = screen
+      .getAllByRole('button', { name: 'Advanced fields' })
+      .find(
+        button =>
+          button.getAttribute('data-ouia-component-id') ===
+          'step-button-Advanced fields'
+      );
+    fireEvent.click(advancedFieldsStep);
     act(() => {
       jest.advanceTimersByTime(1000);
     });

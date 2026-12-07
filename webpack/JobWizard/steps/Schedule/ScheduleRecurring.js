@@ -89,59 +89,57 @@ export const ScheduleRecurring = ({
       <WizardTitle title={SCHEDULE_TYPES.RECURRING} />
       <Form className="schedule-tab">
         <FormGroup label={__('Starts')} fieldId="schedule-starts">
-          <div className="pf-v5-cform">
-            <FormGroup fieldId="schedule-starts-now">
-              <Radio
-                ouiaId="schedule-start-now"
-                isChecked={!isFuture}
-                onChange={() =>
-                  setScheduleValue(current => ({
-                    ...current,
-                    startsAt: '',
-                    startsBefore: '',
-                    isFuture: false,
-                  }))
-                }
-                name="start-now"
-                id="start-now"
-                label={__('Now')}
-              />
-            </FormGroup>
-            <FormGroup fieldId="start-at-date">
-              <Radio
-                ouiaId="schedule-start-at-date"
-                isChecked={isFuture}
-                onChange={() =>
-                  setScheduleValue(current => ({
-                    ...current,
-                    startsAt: new Date(
-                      new Date().getTime() + MS_PER_MINUTE
-                    ).toISOString(), // 1 minute in the future
-                    isFuture: true,
-                  }))
-                }
-                name="start-at"
-                id="start-at"
-                className="schedule-radio"
-                label={
-                  <div className="schedule-radio-wrapper">
-                    <div className="schedule-radio-title">{__('At')}</div>
-                    <DateTimePicker
-                      ariaLabel="starts at"
-                      dateTime={startsAt}
-                      setDateTime={newValue =>
-                        setScheduleValue(current => ({
-                          ...current,
-                          startsAt: newValue,
-                        }))
-                      }
-                      isDisabled={!isFuture}
-                    />
-                  </div>
-                }
-              />
-            </FormGroup>
-          </div>
+          <FormGroup fieldId="schedule-starts-now">
+            <Radio
+              ouiaId="schedule-start-now"
+              isChecked={!isFuture}
+              onChange={() =>
+                setScheduleValue(current => ({
+                  ...current,
+                  startsAt: '',
+                  startsBefore: '',
+                  isFuture: false,
+                }))
+              }
+              name="start-now"
+              id="start-now"
+              label={__('Now')}
+            />
+          </FormGroup>
+          <FormGroup fieldId="start-at-date">
+            <Radio
+              ouiaId="schedule-start-at-date"
+              isChecked={isFuture}
+              onChange={() =>
+                setScheduleValue(current => ({
+                  ...current,
+                  startsAt: new Date(
+                    new Date().getTime() + MS_PER_MINUTE
+                  ).toISOString(), // 1 minute in the future
+                  isFuture: true,
+                }))
+              }
+              name="start-at"
+              id="start-at"
+              className="schedule-radio"
+              label={
+                <div className="schedule-radio-wrapper">
+                  <div className="schedule-radio-title">{__('At')}</div>
+                  <DateTimePicker
+                    ariaLabel="starts at"
+                    dateTime={startsAt}
+                    setDateTime={newValue =>
+                      setScheduleValue(current => ({
+                        ...current,
+                        startsAt: newValue,
+                      }))
+                    }
+                    isDisabled={!isFuture}
+                  />
+                </div>
+              }
+            />
+          </FormGroup>
         </FormGroup>
 
         <Divider component="div" />
@@ -165,114 +163,112 @@ export const ScheduleRecurring = ({
         />
         <Divider component="div" />
         <FormGroup label={__('Ends')} fieldId="schedule-ends">
-          <div className="pf-v5-cform">
-            <FormGroup fieldId="schedule-ends-never">
-              <Radio
-                ouiaId="schedule-never-ends"
-                isChecked={isNeverEnds}
-                onChange={() =>
-                  setScheduleValue(current => ({
-                    ...current,
-                    isNeverEnds: true,
-                    ends: null,
-                    repeatAmount: null,
-                  }))
-                }
-                name="never-ends"
-                id="never-ends"
-                label={__('Never')}
-              />
-            </FormGroup>
-            <FormGroup fieldId="ends-on-date">
-              <Radio
-                ouiaId="schedule-ends-on-date"
-                isChecked={!!ends}
-                onChange={() =>
-                  setScheduleValue(current => ({
-                    ...current,
-                    ends: new Date().toISOString(),
-                    isNeverEnds: false,
-                    repeatAmount: null,
-                  }))
-                }
-                name="ends-on"
-                id="ends-on"
-                className="schedule-radio"
-                label={
-                  <div className="schedule-radio-wrapper">
-                    <div className="schedule-radio-title">{__('On')}</div>
-                    <DateTimePicker
-                      ariaLabel="ends on"
-                      dateTime={ends}
-                      isDisabled={!ends}
-                      setDateTime={newValue => {
-                        setScheduleValue(current => ({
-                          ...current,
-                          ends: newValue,
-                        }));
-                      }}
+          <FormGroup fieldId="schedule-ends-never">
+            <Radio
+              ouiaId="schedule-never-ends"
+              isChecked={isNeverEnds}
+              onChange={() =>
+                setScheduleValue(current => ({
+                  ...current,
+                  isNeverEnds: true,
+                  ends: null,
+                  repeatAmount: null,
+                }))
+              }
+              name="never-ends"
+              id="never-ends"
+              label={__('Never')}
+            />
+          </FormGroup>
+          <FormGroup fieldId="ends-on-date">
+            <Radio
+              ouiaId="schedule-ends-on-date"
+              isChecked={!!ends}
+              onChange={() =>
+                setScheduleValue(current => ({
+                  ...current,
+                  ends: new Date().toISOString(),
+                  isNeverEnds: false,
+                  repeatAmount: null,
+                }))
+              }
+              name="ends-on"
+              id="ends-on"
+              className="schedule-radio"
+              label={
+                <div className="schedule-radio-wrapper">
+                  <div className="schedule-radio-title">{__('On')}</div>
+                  <DateTimePicker
+                    ariaLabel="ends on"
+                    dateTime={ends}
+                    isDisabled={!ends}
+                    setDateTime={newValue => {
+                      setScheduleValue(current => ({
+                        ...current,
+                        ends: newValue,
+                      }));
+                    }}
+                  />
+                </div>
+              }
+            />
+            {!validEnd && (
+              <FormHelperText>
+                <HelperText>
+                  <HelperTextItem
+                    icon={<ExclamationCircleIcon />}
+                    variant="error"
+                  >
+                    {__('End time needs to be after start time')}
+                  </HelperTextItem>
+                </HelperText>
+              </FormHelperText>
+            )}
+          </FormGroup>
+          <FormGroup fieldId="ends-after">
+            <Radio
+              ouiaId="schedule-ends-after"
+              isChecked={repeatAmount === 0 || !!repeatAmount}
+              onChange={() =>
+                setScheduleValue(current => ({
+                  ...current,
+                  ends: null,
+                  isNeverEnds: false,
+                  repeatAmount: 1,
+                }))
+              }
+              name="ends-after"
+              id="ends-after"
+              className="schedule-radio"
+              label={
+                <div className="schedule-radio-wrapper">
+                  <div className="schedule-radio-title">{__('After')}</div>
+                  <FormGroup className="schedule-radio-repeat-text">
+                    <TextInput
+                      ouiaId="repeat-amount"
+                      id="repeat-amount"
+                      value={repeatAmount || ''}
+                      type="number"
+                      onChange={(_event, newValue) =>
+                        handleRepeatInputChange(newValue)
+                      }
+                      isDisabled={!(repeatAmount === 0 || !!repeatAmount)}
                     />
+                    {repeatValidated === 'error' && (
+                      <HelperText>
+                        <HelperTextItem variant="error">
+                          {__('Repeat amount can only be a positive number')}
+                        </HelperTextItem>
+                      </HelperText>
+                    )}
+                  </FormGroup>
+                  <div className="schedule-radio-occurences">
+                    {__('occurences')}
                   </div>
-                }
-              />
-              {!validEnd && (
-                <FormHelperText>
-                  <HelperText>
-                    <HelperTextItem
-                      icon={<ExclamationCircleIcon />}
-                      variant="error"
-                    >
-                      {__('End time needs to be after start time')}
-                    </HelperTextItem>
-                  </HelperText>
-                </FormHelperText>
-              )}
-            </FormGroup>
-            <FormGroup fieldId="ends-after">
-              <Radio
-                ouiaId="schedule-ends-after"
-                isChecked={repeatAmount === 0 || !!repeatAmount}
-                onChange={() =>
-                  setScheduleValue(current => ({
-                    ...current,
-                    ends: null,
-                    isNeverEnds: false,
-                    repeatAmount: 1,
-                  }))
-                }
-                name="ends-after"
-                id="ends-after"
-                className="schedule-radio"
-                label={
-                  <div className="schedule-radio-wrapper">
-                    <div className="schedule-radio-title">{__('After')}</div>
-                    <FormGroup className="schedule-radio-repeat-text">
-                      <TextInput
-                        ouiaId="repeat-amount"
-                        id="repeat-amount"
-                        value={repeatAmount || ''}
-                        type="number"
-                        onChange={(_event, newValue) =>
-                          handleRepeatInputChange(newValue)
-                        }
-                        isDisabled={!(repeatAmount === 0 || !!repeatAmount)}
-                      />
-                      {repeatValidated === 'error' && (
-                        <HelperText>
-                          <HelperTextItem variant="error">
-                            {__('Repeat amount can only be a positive number')}
-                          </HelperTextItem>
-                        </HelperText>
-                      )}
-                    </FormGroup>
-                    <div className="schedule-radio-occurences">
-                      {__('occurences')}
-                    </div>
-                  </div>
-                }
-              />
-            </FormGroup>
-          </div>
+                </div>
+              }
+            />
+          </FormGroup>
         </FormGroup>
         <Divider component="div" />
         <PurposeField

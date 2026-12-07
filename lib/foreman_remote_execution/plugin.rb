@@ -1,5 +1,5 @@
 Foreman::Plugin.register :foreman_remote_execution do
-  requires_foreman '>= 5.1'
+  requires_foreman '>= 5.2'
   register_global_js_file 'global'
   register_gettext
 
