@@ -105,8 +105,8 @@ describe('Schedule', () => {
     act(() => {
       fireEvent.click(screen.getByText('Future execution'));
     });
+    fireEvent.click(screen.getByRole('button', { name: 'Future execution' }));
     act(() => {
-      fireEvent.click(screen.getByRole('button', { name: 'Future execution' }));
       jest.advanceTimersByTime(1000); // to handle pf4 date picker popover useTimer
     });
 
@@ -124,27 +124,27 @@ describe('Schedule', () => {
     const startsBeforeTimeField = () =>
       screen.getByLabelText('starts before timepicker');
 
-    await act(async () => {
-      await fireEvent.change(startsAtDateField(), {
-        target: { value: newStartAtDate },
-      });
-      fireEvent.change(startsAtTimeField(), {
-        target: { value: newStartAtTime },
-      });
-      await fireEvent.change(startsBeforeDateField(), {
-        target: { value: newStartBeforeDate },
-      });
-      fireEvent.change(startsBeforeTimeField(), {
-        target: { value: newStartBeforeTime },
-      });
+    fireEvent.change(startsAtDateField(), {
+      target: { value: newStartAtDate },
+    });
+    fireEvent.change(startsAtTimeField(), {
+      target: { value: newStartAtTime },
+    });
+    fireEvent.change(startsBeforeDateField(), {
+      target: { value: newStartBeforeDate },
+    });
+    fireEvent.change(startsBeforeTimeField(), {
+      target: { value: newStartBeforeTime },
+    });
+    act(() => {
       jest.advanceTimersByTime(1000);
     });
 
     act(() => {
       fireEvent.click(screen.getByText('Category and template'));
     });
+    fireEvent.click(screen.getByRole('button', { name: 'Future execution' }));
     act(() => {
-      fireEvent.click(screen.getByRole('button', { name: 'Future execution' }));
       jest.advanceTimersByTime(1000); // to handle pf4 date picker popover useTimer
     });
     expect(startsAtDateField().value).toBe(newStartAtDate);
@@ -157,12 +157,12 @@ describe('Schedule', () => {
         "'Starts before' date must be after 'Starts at' date"
       )
     ).toHaveLength(0);
-    await act(async () => {
-      await fireEvent.change(startsBeforeDateField(), {
-        target: { value: '2030/03/11' },
-      });
-      await fireEvent.click(startsBeforeTimeField());
-      await jest.advanceTimersByTime(1000);
+    fireEvent.change(startsBeforeDateField(), {
+      target: { value: '2030/03/11' },
+    });
+    fireEvent.click(startsBeforeTimeField());
+    act(() => {
+      jest.advanceTimersByTime(1000);
     });
     expect(startsBeforeDateField().value).toBe('2030/03/11');
     expect(
@@ -172,13 +172,13 @@ describe('Schedule', () => {
     expect(
       screen.queryAllByText("'Starts before' date must be in the future")
     ).toHaveLength(0);
-    await act(async () => {
-      await fireEvent.change(startsBeforeDateField(), {
-        target: { value: '2019/03/11' },
-      });
-      await fireEvent.change(startsAtDateField(), {
-        target: { value: '' },
-      });
+    fireEvent.change(startsBeforeDateField(), {
+      target: { value: '2019/03/11' },
+    });
+    fireEvent.change(startsAtDateField(), {
+      target: { value: '' },
+    });
+    act(() => {
       jest.advanceTimersByTime(1000);
     });
 
@@ -200,10 +200,10 @@ describe('Schedule', () => {
     act(() => {
       fireEvent.click(screen.getByText('Recurring execution'));
     });
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Recurring execution' })
+    );
     act(() => {
-      fireEvent.click(
-        screen.getByRole('button', { name: 'Recurring execution' })
-      );
       jest.advanceTimersByTime(1000); // to handle pf4 date picker popover useTimer
     });
 
@@ -222,13 +222,13 @@ describe('Schedule', () => {
       fireEvent.click(screen.getAllByText('At')[0]);
     });
     expect(startsAtDateField().disabled).toBeFalsy();
-    await act(async () => {
-      await fireEvent.change(startsAtDateField(), {
-        target: { value: newStartAtDate },
-      });
-      fireEvent.change(startsAtTimeField(), {
-        target: { value: newStartAtTime },
-      });
+    fireEvent.change(startsAtDateField(), {
+      target: { value: newStartAtDate },
+    });
+    fireEvent.change(startsAtTimeField(), {
+      target: { value: newStartAtTime },
+    });
+    act(() => {
       jest.advanceTimersByTime(1000);
     });
 
@@ -237,23 +237,23 @@ describe('Schedule', () => {
       fireEvent.click(screen.getByText('On'));
     });
     expect(endsAtDateField().disabled).toBeFalsy();
-    await act(async () => {
-      await fireEvent.change(endsAtDateField(), {
-        target: { value: newStartAtDate },
-      });
-      fireEvent.change(endsAtTimeField(), {
-        target: { value: newStartAtTime },
-      });
+    fireEvent.change(endsAtDateField(), {
+      target: { value: newStartAtDate },
+    });
+    fireEvent.change(endsAtTimeField(), {
+      target: { value: newStartAtTime },
+    });
+    act(() => {
       jest.advanceTimersByTime(1000);
     });
 
     act(() => {
       fireEvent.click(screen.getByText('Category and template'));
     });
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Recurring execution' })
+    );
     act(() => {
-      fireEvent.click(
-        screen.getByRole('button', { name: 'Recurring execution' })
-      );
       jest.advanceTimersByTime(1000); // to handle pf4 date picker popover useTimer
     });
     expect(startsAtDateField().value).toBe(newStartAtDate);
@@ -261,10 +261,8 @@ describe('Schedule', () => {
     expect(endsAtDateField().value).toBe(newStartAtDate);
     expect(endsAtTimeField().value).toBe(newStartAtTime);
 
-    act(() => {
-      fireEvent.click(screen.getByText('Now'));
-      fireEvent.click(screen.getByText('After'));
-    });
+    fireEvent.click(screen.getByText('Now'));
+    fireEvent.click(screen.getByText('After'));
     expect(startsAtDateField().disabled).toBeTruthy();
     expect(endsAtDateField().disabled).toBeTruthy();
     expect(startsAtDateField().value).toBe('');
@@ -284,10 +282,10 @@ describe('Schedule', () => {
     act(() => {
       fireEvent.click(screen.getByText('Recurring execution'));
     });
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Recurring execution' })
+    );
     act(() => {
-      fireEvent.click(
-        screen.getByRole('button', { name: 'Recurring execution' })
-      );
       jest.advanceTimersByTime(1000); // to handle pf4 date picker popover useTimer
     });
     await act(async () => {
@@ -312,10 +310,10 @@ describe('Schedule', () => {
     });
     expect(screen.getAllByText('Category and template')).toHaveLength(3);
 
-    await act(async () => {
-      fireEvent.click(
-        screen.getByRole('button', { name: 'Recurring execution' })
-      );
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Recurring execution' })
+    );
+    act(() => {
       jest.advanceTimersByTime(1000);
     });
     expect(screen.queryAllByText('Recurring execution')).toHaveLength(3);
@@ -327,10 +325,10 @@ describe('Schedule', () => {
     expect(screen.queryAllByText('Review details')).toHaveLength(3);
     expect(screen.getAllByText('Cron line - 1 2 3 4 5')).toHaveLength(1);
 
-    await act(async () => {
-      fireEvent.click(
-        screen.getByRole('button', { name: 'Recurring execution' })
-      );
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Recurring execution' })
+    );
+    act(() => {
       jest.advanceTimersByTime(1000);
     });
     expect(screen.queryAllByText('Recurring execution')).toHaveLength(3);
@@ -373,17 +371,13 @@ describe('Schedule', () => {
     const daySat = screen.getByLabelText('Sat checkbox');
     expect(dayTue.checked).toBe(false);
     expect(daySat.checked).toBe(false);
-    await act(async () => {
-      fireEvent.click(dayTue);
-      fireEvent.change(dayTue, {
-        target: { checked: true },
-      });
+    fireEvent.click(dayTue);
+    fireEvent.change(dayTue, {
+      target: { checked: true },
     });
-    await act(async () => {
-      fireEvent.click(daySat);
-      fireEvent.change(daySat, {
-        target: { checked: true },
-      });
+    fireEvent.click(daySat);
+    fireEvent.change(daySat, {
+      target: { checked: true },
     });
     expect(dayTue.checked).toBe(true);
     expect(daySat.checked).toBe(true);

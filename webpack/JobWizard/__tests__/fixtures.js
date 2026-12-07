@@ -271,11 +271,27 @@ export const gqlMock = [
     result: {
       data: {
         hosts: {
+          __typename: 'HostConnection',
           totalCount: 3,
           nodes: [
-            { id: 'MDE6SG9zdC0x', name: 'host1', displayName: 'host1' },
-            { id: 'MDE6SG9zdC0y', name: 'host2', displayName: 'host2' },
-            { id: 'MDE6SG9zdC0z', name: 'host3', displayName: 'host3' },
+            {
+              __typename: 'Host',
+              id: 'MDE6SG9zdC0x',
+              name: 'host1',
+              displayName: 'host1',
+            },
+            {
+              __typename: 'Host',
+              id: 'MDE6SG9zdC0y',
+              name: 'host2',
+              displayName: 'host2',
+            },
+            {
+              __typename: 'Host',
+              id: 'MDE6SG9zdC0z',
+              name: 'host3',
+              displayName: 'host3',
+            },
           ],
         },
       },
@@ -292,11 +308,24 @@ export const gqlMock = [
     result: {
       data: {
         hostgroups: {
+          __typename: 'HostgroupConnection',
           totalCount: 3,
           nodes: [
-            { id: 'MDE6SG9zdGdyb3VwLTE=', name: 'host_group1' },
-            { id: 'MDE6SG9zdGdyb3VwLTI=', name: 'host_group2' },
-            { id: 'MDE6SG9zdGdyb3VwLTM=', name: 'host_group3' },
+            {
+              __typename: 'Hostgroup',
+              id: 'MDE6SG9zdGdyb3VwLTE=',
+              name: 'host_group1',
+            },
+            {
+              __typename: 'Hostgroup',
+              id: 'MDE6SG9zdGdyb3VwLTI=',
+              name: 'host_group2',
+            },
+            {
+              __typename: 'Hostgroup',
+              id: 'MDE6SG9zdGdyb3VwLTM=',
+              name: 'host_group3',
+            },
           ],
         },
       },
