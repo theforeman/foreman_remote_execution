@@ -9,8 +9,8 @@ import {
 } from 'foremanReact/redux/API/APISelectors';
 import { STATUS } from 'foremanReact/constants';
 import { selectRouterLocation } from 'foremanReact/routes/RouterSelector';
-import { BOOKMARKS } from 'foremanReact/components/PF4/Bookmarks/BookmarksConstants';
-import { selectBookmarksResults } from 'foremanReact/components/PF4/Bookmarks/BookmarksSelectors';
+import { BOOKMARKS } from 'foremanReact/components/PF/Bookmarks/BookmarksConstants';
+import { selectBookmarksResults } from 'foremanReact/components/PF/Bookmarks/BookmarksSelectors';
 
 import {
   JOB_TEMPLATES,

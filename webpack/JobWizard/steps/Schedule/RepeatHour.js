@@ -4,13 +4,8 @@ import {
   FormGroup,
   Alert,
   AlertActionCloseButton,
-  ValidatedOptions,
 } from '@patternfly/react-core';
-import {
-  Select,
-  SelectOption,
-  SelectVariant,
-} from '@patternfly/react-core/deprecated';
+import { TypeaheadSelect } from '@patternfly/react-templates';
 import { translate as __ } from 'foremanReact/common/I18n';
 import { MINUTES_PER_HOUR } from 'foremanReact/constants';
 import { helpLabel } from '../form/FormHelpers';
@@ -28,56 +23,50 @@ export const RepeatHour = ({ repeatData, setRepeatData }) => {
       setRepeatData({ minute: 0 });
     }
   }, [minute, setRepeatData]);
-  const [minuteOpen, setMinuteOpen] = useState(false);
   const [options, setOptions] = useState(DEFAULT_MINUTE_OPTIONS);
   const [isAlertOpen, setIsAlertOpen] = useState(false);
+  const [resetKey, setResetKey] = useState(0);
+  const minuteOptions = options.map(minuteNumber => ({
+    value: `${minuteNumber}`,
+    content: `${minuteNumber}`,
+    selected: `${minuteNumber}` === `${minute}`,
+  }));
+
   return (
     <FormGroup
       label={__('At minute')}
-      labelIcon={helpLabel(<div>{__('range: 0-59')}</div>)}
+      labelHelp={helpLabel(<div>{__('range: 0-59')}</div>)}
       isRequired
     >
-      <Select
-        ouiaId="repeat-on-hourly"
+      <TypeaheadSelect
+        key={`${minute}-${resetKey}`}
         id="repeat-on-hourly"
-        variant={SelectVariant.typeahead}
-        typeAheadAriaLabel="repeat-at-minute-typeahead"
-        onSelect={(event, selection) => {
-          setRepeatData({ minute: parseInt(selection, 10) });
-          setMinuteOpen(false);
-        }}
-        selections={`${minute}` || ''}
-        onToggle={(_event, toggle) => {
-          setMinuteOpen(toggle);
-        }}
-        isOpen={minuteOpen}
-        width={125}
-        toggleAriaLabel="select minute toggle"
-        validated={
-          isValidMinute(minute)
-            ? ValidatedOptions.noval
-            : ValidatedOptions.error
-        }
-        onCreateOption={newValue => {
-          if (isValidMinute(newValue)) {
-            setOptions(prev => [...prev, parseInt(newValue, 10)].sort());
-            setRepeatData({ minute: parseInt(newValue, 10) });
-            setIsAlertOpen(false);
-          } else {
-            setIsAlertOpen(true);
-          }
-        }}
+        ouiaId="repeat-on-hourly-menu"
+        initialOptions={minuteOptions}
         isCreatable
-        createText={__('Create')}
-      >
-        {options.map(minuteNumber => (
-          <SelectOption
-            key={minuteNumber}
-            value={`${minuteNumber}`}
-            onClick={() => setIsAlertOpen(false)}
-          />
-        ))}
-      </Select>
+        isCreateOptionOnTop
+        createOptionMessage={newValue => `${__('Create')} "${newValue}"`}
+        maxMenuHeight="300px"
+        toggleWidth="125px"
+        toggleProps={{
+          ouiaId: 'repeat-on-hourly',
+          status: isValidMinute(minute) ? undefined : 'danger',
+          'aria-label': 'select minute toggle',
+        }}
+        onSelect={(_event, selection) => {
+          if (!isValidMinute(selection)) {
+            setIsAlertOpen(true);
+            setResetKey(current => current + 1);
+            return;
+          }
+          const parsed = parseInt(selection, 10);
+          setOptions(prev =>
+            prev.includes(parsed) ? prev : [...prev, parsed].sort()
+          );
+          setRepeatData({ minute: parsed });
+          setIsAlertOpen(false);
+        }}
+      />
       {isAlertOpen && (
         <Alert
           ouiaId="repeat-on-hourly-alert"
