@@ -1,3 +1,3 @@
 module ForemanRemoteExecution
-  VERSION = '18.1.2'.freeze
+  VERSION = '19.0.0'.freeze
 end
