@@ -19,6 +19,11 @@ const lodash = require('lodash');
 
 lodash.debounce = fn => fn;
 
+const menuOption = name => screen.getByRole('option', { name, hidden: true });
+
+const visibleText = text =>
+  screen.queryAllByText(text).filter(node => !node.closest('[hidden]'));
+
 describe('Hosts', () => {
   it('Host selection chips removal and keep state between steps', async () => {
     render(
@@ -32,59 +37,53 @@ describe('Hosts', () => {
     const select = name =>
       screen.getByRole('button', { name: `${name} toggle` });
     fireEvent.click(select('hosts'));
-    fireEvent.click(await screen.findByText('host1'));
+    fireEvent.click(
+      await screen.findByRole('option', { name: 'host1', hidden: true })
+    );
     fireEvent.click(select('hosts'));
     expect(
       screen.queryAllByText('Please select at least one host')
     ).toHaveLength(0);
     fireEvent.click(select('hosts'));
-    fireEvent.click(
-      screen.getByText('host1', {
-        selector: '.pf-v5-c-select__menu-item',
-      })
-    );
+    fireEvent.click(menuOption('host1'));
     fireEvent.blur(select('hosts'));
     expect(
       screen.queryAllByText('Please select at least one host')
     ).toHaveLength(1);
-    fireEvent.click(screen.getByText('host1'));
-    fireEvent.click(screen.getByText('host2'));
-    fireEvent.click(
-      screen.getByText('Hosts', { selector: '.pf-v5-c-select__toggle-text' })
-    );
-    fireEvent.click(screen.getByText('Host groups'));
+    fireEvent.click(menuOption('host1'));
+    fireEvent.click(menuOption('host2'));
+    fireEvent.click(screen.getByRole('button', { name: 'host method' }));
+    fireEvent.click(menuOption('Host groups'));
     fireEvent.click(select('host groups'));
-    fireEvent.click(await screen.findByText('host_group1'));
-
     fireEvent.click(
-      screen.getByText('Host groups', {
-        selector: '.pf-v5-c-select__toggle-text',
-      })
+      await screen.findByRole('option', { name: 'host_group1', hidden: true })
     );
-    fireEvent.click(screen.getByText('Host collections'));
-    fireEvent.click(select('host collections'));
-    fireEvent.click(screen.getByText('host_collection1'));
 
-    expect(screen.queryAllByText('host1')).toHaveLength(1);
-    expect(screen.queryAllByText('host2')).toHaveLength(1);
-    expect(screen.queryAllByText('host3')).toHaveLength(0);
-    const chip1 = screen.getByRole('button', { name: 'Remove host1 host1' });
+    fireEvent.click(screen.getByRole('button', { name: 'host method' }));
+    fireEvent.click(menuOption('Host collections'));
+    fireEvent.click(select('host collections'));
+    fireEvent.click(menuOption('host_collection1'));
+
+    expect(visibleText('host1')).toHaveLength(1);
+    expect(visibleText('host2')).toHaveLength(1);
+    expect(visibleText('host3')).toHaveLength(0);
+    const chip1 = screen.getByRole('button', { name: 'Remove %s + host1' });
     fireEvent.click(chip1);
-    expect(screen.queryAllByText('host1')).toHaveLength(0);
-    expect(screen.queryAllByText('host3')).toHaveLength(0);
-    expect(screen.queryAllByText('host2')).toHaveLength(1);
-    expect(screen.queryAllByText('host_group1')).toHaveLength(1);
-    expect(screen.queryAllByText('host_collection1')).toHaveLength(1);
+    expect(visibleText('host1')).toHaveLength(0);
+    expect(visibleText('host3')).toHaveLength(0);
+    expect(visibleText('host2')).toHaveLength(1);
+    expect(visibleText('host_group1')).toHaveLength(1);
+    expect(visibleText('host_collection1')).toHaveLength(1);
 
     fireEvent.click(screen.getByText('Category and template'));
     fireEvent.click(screen.getByText('Target hosts and inputs'));
-    expect(screen.queryAllByText('host2')).toHaveLength(1);
-    expect(screen.queryAllByText('host_group1')).toHaveLength(1);
+    expect(visibleText('host2')).toHaveLength(1);
+    expect(visibleText('host_group1')).toHaveLength(1);
 
     fireEvent.click(screen.getByText('Clear all filters'));
 
-    expect(screen.queryAllByText('host2')).toHaveLength(0);
-    expect(screen.queryAllByText('host_group1')).toHaveLength(0);
+    expect(visibleText('host2')).toHaveLength(0);
+    expect(visibleText('host_group1')).toHaveLength(0);
   });
   it('Host Collection isnt shown without katello', async () => {
     selectors.selectWithKatello.mockImplementation(() => false);
@@ -99,21 +98,24 @@ describe('Hosts', () => {
       fireEvent.click(screen.getByText('Target hosts and inputs'));
     });
 
-    expect(screen.queryAllByText('Hosts')).toHaveLength(1);
+    expect(
+      screen.getByRole('button', { name: 'host method' })
+    ).toHaveTextContent('Hosts');
     await act(async () => {
-      fireEvent.click(
-        screen.getByText('Hosts', { selector: '.pf-v5-c-select__toggle-text' })
-      );
+      fireEvent.click(screen.getByRole('button', { name: 'host method' }));
     });
-    expect(screen.queryAllByText('Host groups')).toHaveLength(1);
-    expect(screen.queryAllByText('Search query')).toHaveLength(1);
-    expect(screen.queryAllByText('Host collections')).toHaveLength(0);
+    expect(
+      screen.getByRole('option', { name: 'Host groups', hidden: true })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('option', { name: 'Search query', hidden: true })
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole('option', { name: 'Host collections', hidden: true })
+    ).not.toBeInTheDocument();
 
     await act(async () => {
-      fireEvent.click(
-        // Close the select
-        screen.getByText('Hosts', { selector: '.pf-v5-c-select__toggle-text' })
-      );
+      fireEvent.click(screen.getByRole('button', { name: 'host method' }));
     });
   });
   it('Host fill list from url', async () => {
@@ -140,8 +142,8 @@ describe('Hosts', () => {
     expect(screen.queryAllByText('host2')).toHaveLength(0);
     expect(screen.queryAllByText('host3')).toHaveLength(1);
   });
-  
-    it('shows displayName chip when autofill receives short display_name', async () => {
+
+  it('shows displayName chip when autofill receives short display_name', async () => {
     routerSelectors.selectRouterLocation.mockImplementation(() => ({
       search: '?host_ids%5B%5D=2',
     }));
@@ -179,7 +181,7 @@ describe('Hosts', () => {
         fireEvent.click(screen.getByText('Target hosts and inputs'));
       });
 
-      expect(screen.queryAllByText('centos9-katello-client')).toHaveLength(1);
+      expect(visibleText('centos9-katello-client')).toHaveLength(1);
       expect(
         screen.queryAllByText('centos9-katello-client.example.com')
       ).toHaveLength(0);
@@ -228,7 +230,7 @@ describe('Hosts', () => {
       fireEvent.click(screen.getByRole('button', { name: 'host method' }));
     });
     await act(async () => {
-      fireEvent.click(screen.getByText('Search query'));
+      fireEvent.click(menuOption('Search query'));
     });
 
     await act(async () => {

@@ -192,7 +192,7 @@ export const testSetup = (selectors, api) => {
         subtotal: 3,
       },
     },
-    bookmarksPF4: {
+    bookmarksPF: {
       hosts: {
         results: bookmarksList,
       },

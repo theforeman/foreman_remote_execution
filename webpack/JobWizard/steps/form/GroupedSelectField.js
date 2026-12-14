@@ -1,12 +1,11 @@
-import React, { useState } from 'react';
+import React from 'react';
 import PropTypes from 'prop-types';
 import { FormGroup } from '@patternfly/react-core';
-import {
-  SelectOption,
-  Select,
-  SelectGroup,
-  SelectVariant,
-} from '@patternfly/react-core/deprecated';
+import { TypeaheadSelect } from '@patternfly/react-templates';
+import { sprintf, translate as __ } from 'foremanReact/common/I18n';
+
+const noOptionsFoundMessage = filter =>
+  sprintf(__('No results found for "%s"'), filter);
 
 export const GroupedSelectField = ({
   label,
@@ -14,67 +13,40 @@ export const GroupedSelectField = ({
   groups,
   selected,
   setSelected,
-  ...props
+  isDisabled,
+  placeholderText,
 }) => {
-  const [isOpen, setIsOpen] = useState(false);
-  const onSelect = selection => {
-    setIsOpen(false);
-    setSelected(selection);
-  };
-
-  const onClear = () => {
-    onSelect(null);
-  };
-
-  const options = groups.map((group, groupIndex) => (
-    <SelectGroup key={groupIndex} label={group.groupLabel}>
-      {group.options.map((option, optionIndex) => (
-        <SelectOption
-          key={optionIndex}
-          value={option.label}
-          onClick={() => onSelect(option.value)}
-        />
-      ))}
-    </SelectGroup>
-  ));
-
-  const onFilter = evt => {
-    const textInput = evt?.target?.value || '';
-    if (textInput === '') {
-      return options;
-    }
-    return options
-      .map(group => {
-        const filteredGroup = React.cloneElement(group, {
-          children: group.props.children.filter(item =>
-            item.props.value.toLowerCase().includes(textInput.toLowerCase())
-          ),
-        });
-        if (filteredGroup.props.children.length > 0) return filteredGroup;
-        return null;
-      })
-      .filter(newGroup => newGroup);
-  };
+  const selectedName = Array.isArray(selected) ? '' : selected || '';
+  const options = groups.reduce((flatOptions, group) => {
+    group.options.forEach(option => {
+      flatOptions.push({
+        value: option.value,
+        content: option.label,
+        selected: option.label === selectedName || option.value === selected,
+      });
+    });
+    return flatOptions;
+  }, []);
 
   return (
     <FormGroup label={label} fieldId={fieldId}>
-      <Select
-        ouiaId={fieldId}
-        isGrouped
-        variant={SelectVariant.typeahead}
-        onToggle={(_event, val) => setIsOpen(val)}
-        onFilter={onFilter}
-        isOpen={isOpen}
-        onSelect={() => null}
-        selections={selected}
-        className="without_select2"
-        onClear={onClear}
-        aria-labelledby={fieldId}
-        toggleAriaLabel={`${label} toggle`}
-        {...props}
-      >
-        {options}
-      </Select>
+      <TypeaheadSelect
+        key={selectedName}
+        ouiaId={`${fieldId}-menu`}
+        initialOptions={options}
+        placeholder={placeholderText}
+        isDisabled={isDisabled}
+        maxMenuHeight="45vh"
+        noOptionsFoundMessage={noOptionsFoundMessage}
+        noOptionsAvailableMessage={__('No options are available')}
+        toggleProps={{
+          ouiaId: fieldId,
+          className: 'without_select2',
+          'aria-label': `${label} toggle`,
+        }}
+        onSelect={(_event, selection) => setSelected(selection)}
+        onClearSelection={() => setSelected(null)}
+      />
     </FormGroup>
   );
 };
@@ -89,9 +61,13 @@ GroupedSelectField.propTypes = {
     PropTypes.array,
   ]),
   setSelected: PropTypes.func.isRequired,
+  isDisabled: PropTypes.bool,
+  placeholderText: PropTypes.string,
 };
 
 GroupedSelectField.defaultProps = {
   groups: [],
   selected: null,
+  isDisabled: false,
+  placeholderText: '',
 };

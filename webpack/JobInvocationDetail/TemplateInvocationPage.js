@@ -24,7 +24,7 @@ const TemplateInvocationPage = ({
       { caption: jobDescription, url: jobInvocationDetailsUrl(jobID) },
       { caption: hostName },
     ],
-    isPf4: true,
+    isPf: true,
   };
 
   const [showOutputType, setShowOutputType] = useState({
